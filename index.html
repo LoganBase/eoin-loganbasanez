@@ -256,6 +256,8 @@
             align-items: center;
             justify-content: space-between;
             transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
         }
 
         .selector-card:hover {
@@ -304,29 +306,29 @@
             </p>
 
             <div class="plant-selector-grid">
-                <div class="selector-card active" onclick="selectPlant('neon-ivy', this)">
+                <a class="selector-card active" href="https://kids.loganbase.com/" target="_blank" rel="noopener noreferrer" onclick="selectPlant('neon-ivy', this)">
                     <div class="selector-info">
-                        <h4>Neon Ivy Matrix</h4>
-                        <p>High hydration, rapid glow cycle.</p>
+                        <h4>learnings-kids Matrix</h4>
+                        <p>Kids spelling & math quest adventure.</p>
                     </div>
                     <span style="color: var(--neon-mint); font-size: 1.2rem;">🌿</span>
-                </div>
+                </a>
 
-                <div class="selector-card" onclick="selectPlant('luna-rose', this)">
+                <a class="selector-card" href="https://airplanes.loganbase.com/" target="_blank" rel="noopener noreferrer" onclick="selectPlant('luna-rose', this)">
                     <div class="selector-info">
-                        <h4>Luna Rose Matrix</h4>
-                        <p>Delicate core, bioluminescent spores.</p>
+                        <h4>loganair Matrix</h4>
+                        <p>Multi-design flight dispatcher prototype.</p>
                     </div>
                     <span style="color: var(--gold-accent); font-size: 1.2rem;">🌹</span>
-                </div>
+                </a>
 
-                <div class="selector-card" onclick="selectPlant('solar-bonsai', this)">
+                <a class="selector-card" href="https://me.loganbase.com/" target="_blank" rel="noopener noreferrer" onclick="selectPlant('solar-bonsai', this)">
                     <div class="selector-info">
-                        <h4>Solar Bonsai</h4>
-                        <p>Ancient growth node, solar UV reliance.</p>
+                        <h4>digital-me Matrix</h4>
+                        <p>Sovereignty architecture dashboard.</p>
                     </div>
                     <span style="color: var(--neon-green); font-size: 1.2rem;">🌳</span>
-                </div>
+                </a>
             </div>
 
             <div style="font-size: 0.75rem; color: rgba(255,255,255,0.4); line-height: 1.4; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
@@ -481,9 +483,9 @@
         // --- PLANT CARE SIMULATOR GAME ---
         let currentPlant = 'neon-ivy';
         let stats = {
-            'neon-ivy': { hydration: 68, growth: 20, uv: 42, label: 'Neon Ivy' },
-            'luna-rose': { hydration: 40, growth: 10, uv: 30, label: 'Luna Rose' },
-            'solar-bonsai': { hydration: 55, growth: 35, uv: 70, label: 'Solar Bonsai' }
+            'neon-ivy': { hydration: 68, growth: 20, uv: 42, label: 'learnings-kids' },
+            'luna-rose': { hydration: 40, growth: 10, uv: 30, label: 'loganair' },
+            'solar-bonsai': { hydration: 55, growth: 35, uv: 70, label: 'digital-me' }
         };
 
         function updateTelemetry() {
