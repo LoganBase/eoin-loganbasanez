@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eoin's Bioluminescent Greenhouse</title>
+    <meta name="description" content="Welcome to Eoin's digital biome. Grow cybernetic plants, adjust UV rays, and listen to bioluminescent chimes.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Playfair+Display:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #030a06;
+            --panel-bg: rgba(6, 22, 13, 0.7);
+            --border-glow: 0 0 15px rgba(57, 255, 20, 0.2);
+            --neon-green: #39ff14;
+            --neon-mint: #00ffcc;
+            --gold-accent: #ffd700;
+            --text-main: #f0fdf4;
+            --text-muted: #86efac;
+            --border-color: rgba(0, 255, 204, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 255, 204, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 215, 0, 0.05) 0%, transparent 40%);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Floating Spores background canvas */
+        #spore-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header {
+            background: rgba(2, 6, 4, 0.85);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            font-size: 1.8rem;
+            color: var(--neon-mint);
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.3);
+            letter-spacing: 0.5px;
+        }
+
+        h1 span {
+            font-style: italic;
+            color: var(--gold-accent);
+            font-weight: 400;
+        }
+
+        .header-status {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--neon-green);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--neon-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--neon-green);
+            animation: pulse-grow 2s infinite;
+        }
+
+        @keyframes pulse-grow {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            flex-grow: 1;
+            padding: 25px;
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            z-index: 1;
+        }
+
+        @media (max-width: 850px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .biome-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(0, 255, 204, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .biome-panel:hover {
+            border-color: rgba(0, 255, 204, 0.4);
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.15);
+        }
+
+        .panel-heading {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem;
+            color: var(--gold-accent);
+            border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Biome Selection and Plant Incubator */
+        .plant-viewport {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .plant-visual {
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Animated SVG Plant parts */
+        .leaf-svg {
+            fill: var(--neon-mint);
+            transform-origin: bottom center;
+            animation: sway 4s ease-in-out infinite alternate;
+            transition: all 0.5s ease;
+        }
+
+        @keyframes sway {
+            from { transform: rotate(-5deg); }
+            to { transform: rotate(5deg); }
+        }
+
+        .incubation-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            margin-top: 4px;
+        }
+
+        .incubator-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .plant-btn {
+            background: linear-gradient(135deg, rgba(6, 22, 13, 0.9), rgba(3, 10, 6, 0.9));
+            border: 1px solid var(--neon-mint);
+            color: var(--neon-mint);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-family: inherit;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 255, 204, 0.1);
+        }
+
+        .plant-btn:hover {
+            background: var(--neon-mint);
+            color: #030a06;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Biome selectors */
+        .plant-selector-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .selector-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+        }
+
+        .selector-card:hover {
+            background: rgba(0, 255, 204, 0.05);
+            border-color: var(--neon-mint);
+        }
+
+        .selector-card.active {
+            background: rgba(0, 255, 204, 0.1);
+            border-color: var(--neon-green);
+        }
+
+        .selector-info h4 {
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        .selector-info p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="spore-canvas"></canvas>
+
+    <header>
+        <h1>Eoin's <span>Bioluminescent Biome</span></h1>
+        <div class="header-status">
+            <div class="pulse-dot"></div>
+            <span>Incubation Status: Active</span>
+        </div>
+    </header>
+
+    <div class="grid-container">
+        
+        <!-- Left Panel: Botanical Selector & settings -->
+        <div class="biome-panel">
+            <div class="panel-heading">
+                <span>Cyber Biomes</span>
+            </div>
+            
+            <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4;">
+                Select a seed matrix to load in the chamber. Each organism possesses unique light signatures and care intervals.
+            </p>
+
+            <div class="plant-selector-grid">
+                <div class="selector-card active" onclick="selectPlant('neon-ivy', this)">
+                    <div class="selector-info">
+                        <h4>Neon Ivy Matrix</h4>
+                        <p>High hydration, rapid glow cycle.</p>
+                    </div>
+                    <span style="color: var(--neon-mint); font-size: 1.2rem;">🌿</span>
+                </div>
+
+                <div class="selector-card" onclick="selectPlant('luna-rose', this)">
+                    <div class="selector-info">
+                        <h4>Luna Rose Matrix</h4>
+                        <p>Delicate core, bioluminescent spores.</p>
+                    </div>
+                    <span style="color: var(--gold-accent); font-size: 1.2rem;">🌹</span>
+                </div>
+
+                <div class="selector-card" onclick="selectPlant('solar-bonsai', this)">
+                    <div class="selector-info">
+                        <h4>Solar Bonsai</h4>
+                        <p>Ancient growth node, solar UV reliance.</p>
+                    </div>
+                    <span style="color: var(--neon-green); font-size: 1.2rem;">🌳</span>
+                </div>
+            </div>
+
+            <div style="font-size: 0.75rem; color: rgba(255,255,255,0.4); line-height: 1.4; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;">
+                Hosting configured via Cloudflare Pages secure pipeline. All digital telemetry synced.
+            </div>
+        </div>
+
+        <!-- Right Panel: Incubator Dashboard -->
+        <div class="biome-panel">
+            <div class="panel-heading">
+                <span>Growth Chamber Viewport</span>
+                <span id="current-plant-title" style="color: var(--neon-mint); font-size: 1rem;">NEON IVY</span>
+            </div>
+
+            <!-- Interactive Plant Viewport -->
+            <div class="plant-viewport">
+                <div class="plant-visual">
+                    <svg viewBox="0 0 100 100" width="100%" height="100%">
+                        <!-- Dirt base -->
+                        <path d="M20 90 C 20 80, 80 80, 80 90 Z" fill="#141a16" />
+                        
+                        <!-- Plant stem -->
+                        <path id="stem" d="M50 90 Q 50 60, 50 40" stroke="#00ffcc" stroke-width="4" fill="none" class="leaf-svg" />
+                        
+                        <!-- Dynamic leaves, IDs used for resizing -->
+                        <path id="leaf-left" d="M50 65 Q 25 55, 35 75 Z" fill="#39ff14" class="leaf-svg" />
+                        <path id="leaf-right" d="M50 50 Q 75 40, 65 60 Z" fill="#39ff14" class="leaf-svg" />
+                        <circle id="flower-bud" cx="50" cy="40" r="10" fill="#ffd700" class="leaf-svg" style="display: none;" />
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Stats dashboard -->
+            <div class="incubation-stats">
+                <div class="stat-box">
+                    <div class="stat-label">Hydration</div>
+                    <div class="stat-value" id="hydration-val">68%</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Growth Stage</div>
+                    <div class="stat-value" id="growth-val">Sprout</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">UV Intensity</div>
+                    <div class="stat-value" id="uv-val">42%</div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="incubator-controls">
+                <button class="plant-btn" onclick="waterPlant()">💧 Water</button>
+                <button class="plant-btn" onclick="triggerUV()">☀️ Solar UV</button>
+                <button class="plant-btn" onclick="prunePlant()">✂️ Prune</button>
+            </div>
+
+            <div id="incubator-log" style="font-size: 0.8rem; text-align: center; color: var(--text-muted); background: rgba(0,0,0,0.2); padding: 8px; border-radius: 6px;">
+                Incubator online. Status normal. Select an action to nourish the crop.
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Spore Particle System & Incubator Logic -->
+    <script>
+        // --- WEB AUDIO API ORGANIC SYNTH ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playChime(freq, type = 'sine', duration = 0.8) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            
+            gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function playWaterSound() {
+            // Synthesize water drops
+            playChime(1200, 'sine', 0.15);
+            setTimeout(() => playChime(1500, 'sine', 0.1), 80);
+        }
+
+        // --- SPORE BACKGROUND EFFECTS ---
+        const canvas = document.getElementById('spore-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let spores = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function initSpores() {
+            spores = [];
+            for (let i = 0; i < 40; i++) {
+                spores.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: -(Math.random() * 0.6 + 0.2),
+                    radius: Math.random() * 3 + 1,
+                    alpha: Math.random() * 0.5 + 0.1,
+                    glow: Math.random() > 0.5 ? '#00ffcc' : '#39ff14'
+                });
+            }
+        }
+
+        function drawSpores() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = 0; i < spores.length; i++) {
+                let s = spores[i];
+                s.x += s.vx;
+                s.y += s.vy;
+
+                if (s.y < 0) {
+                    s.y = canvas.height;
+                    s.x = Math.random() * canvas.width;
+                }
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = s.glow;
+                ctx.shadowColor = s.glow;
+                ctx.shadowBlur = 10;
+                ctx.globalAlpha = s.alpha;
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = 1.0;
+            ctx.shadowBlur = 0;
+            requestAnimationFrame(drawSpores);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+        initSpores();
+        drawSpores();
+
+        // --- PLANT CARE SIMULATOR GAME ---
+        let currentPlant = 'neon-ivy';
+        let stats = {
+            'neon-ivy': { hydration: 68, growth: 20, uv: 42, label: 'Neon Ivy' },
+            'luna-rose': { hydration: 40, growth: 10, uv: 30, label: 'Luna Rose' },
+            'solar-bonsai': { hydration: 55, growth: 35, uv: 70, label: 'Solar Bonsai' }
+        };
+
+        function updateTelemetry() {
+            const current = stats[currentPlant];
+            document.getElementById('current-plant-title').innerText = current.label.toUpperCase();
+            document.getElementById('hydration-val').innerText = current.hydration + '%';
+            document.getElementById('uv-val').innerText = current.uv + '%';
+
+            let growthStage = 'Sprout';
+            if (current.growth > 40 && current.growth <= 75) growthStage = 'Sapling';
+            if (current.growth > 75) growthStage = 'Blossoming';
+            document.getElementById('growth-val').innerText = growthStage;
+
+            // Update SVG elements representation
+            const stem = document.getElementById('stem');
+            const leafLeft = document.getElementById('leaf-left');
+            const leafRight = document.getElementById('leaf-right');
+            const flower = document.getElementById('flower-bud');
+
+            if (currentPlant === 'neon-ivy') {
+                stem.setAttribute('stroke', '#00ffcc');
+                leafLeft.setAttribute('fill', '#39ff14');
+                leafRight.setAttribute('fill', '#39ff14');
+                flower.style.display = 'none';
+                // scale plant based on growth
+                const scale = 0.5 + (current.growth / 200);
+                stem.style.transform = `scale(${scale})`;
+            } else if (currentPlant === 'luna-rose') {
+                stem.setAttribute('stroke', '#bd00ff');
+                leafLeft.setAttribute('fill', '#ffd700');
+                leafRight.setAttribute('fill', '#ffd700');
+                flower.setAttribute('fill', '#ff00ff');
+                flower.style.display = current.growth > 50 ? 'block' : 'none';
+                const scale = 0.4 + (current.growth / 200);
+                stem.style.transform = `scale(${scale})`;
+            } else if (currentPlant === 'solar-bonsai') {
+                stem.setAttribute('stroke', '#ffaa00');
+                leafLeft.setAttribute('fill', '#39ff14');
+                leafRight.setAttribute('fill', '#00ffcc');
+                flower.style.display = 'none';
+                const scale = 0.6 + (current.growth / 300);
+                stem.style.transform = `scale(${scale})`;
+            }
+        }
+
+        function selectPlant(plantKey, element) {
+            playChime(660, 'sine', 0.5);
+            document.querySelectorAll('.selector-card').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+
+            currentPlant = plantKey;
+            updateTelemetry();
+
+            document.getElementById('incubator-log').innerText = `Loaded species genome: ${stats[plantKey].label}.`;
+        }
+
+        function waterPlant() {
+            playWaterSound();
+            const current = stats[currentPlant];
+            current.hydration = Math.min(100, current.hydration + 15);
+            current.growth = Math.min(100, current.growth + 5);
+            updateTelemetry();
+            document.getElementById('incubator-log').innerText = `Dispensed hydration. Soil moisture replenished.`;
+        }
+
+        function triggerUV() {
+            playChime(880, 'triangle', 0.3);
+            const current = stats[currentPlant];
+            current.uv = Math.min(100, current.uv + 20);
+            current.growth = Math.min(100, current.growth + 8);
+            updateTelemetry();
+            document.getElementById('incubator-log').innerText = `Engaged auxiliary UV lamps. Photosynthesis accelerated.`;
+        }
+
+        function prunePlant() {
+            playChime(440, 'sine', 0.2);
+            const current = stats[currentPlant];
+            current.growth = Math.max(10, current.growth - 10);
+            current.hydration = Math.max(20, current.hydration - 5);
+            updateTelemetry();
+            document.getElementById('incubator-log').innerText = `Trimmed decaying nodes. Plant health optimized.`;
+        }
+
+        // Initialize display
+        updateTelemetry();
+    </script>
+</body>
+</html>
